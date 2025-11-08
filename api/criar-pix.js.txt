@@ -1,0 +1,55 @@
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ erro: 'Método não permitido' });
+  }
+
+  try {
+    const { nome, email, cpf, telefone, valor } = req.body;
+
+    const url = 'https://api.pagloop.com/v1/transactions';
+    const publicKey = process.env.PAGLOOP_PUBLIC_KEY;
+    const secretKey = process.env.PAGLOOP_SECRET_KEY;
+    
+    const auth = 'Basic ' + Buffer.from(publicKey + ':' + secretKey).toString('base64');
+    
+    const payload = {
+      amount: valor,
+      paymentMethod: 'pix',
+      customer: {
+        name: nome,
+        email: email,
+        document: cpf.replace(/\D/g, ''),
+        phone: telefone.replace(/\D/g, '')
+      }
+    };
+    
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Authorization': auth,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+    
+    const data = await response.json();
+    
+    if (!response.ok) {
+      throw new Error(data.message || 'Erro ao gerar PIX');
+    }
+    
+    return res.status(200).json({
+      sucesso: true,
+      codigoPix: data.pixCode,
+      qrCode: data.qrCodeUrl,
+      transactionId: data.id
+    });
+    
+  } catch (error) {
+    console.error('Erro:', error);
+    return res.status(500).json({ 
+      sucesso: false,
+      erro: error.message 
+    });
+  }
+}

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout PIX</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 500px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      background: #00d563;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:disabled {
+      background: #ccc;
+    }
+    #modalPix {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    #qrcode {
+      max-width: 300px;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Finalizar Compra</h1>
+  
+  <form id="formCheckout" onsubmit="return false;">
+    <input type="text" id="nome" placeholder="Nome completo" required>
+    <input type="email" id="email" placeholder="E-mail" required>
+    <input type="text" id="cpf" placeholder="CPF" required>
+    <input type="text" id="telefone" placeholder="Telefone" required>
+    
+    <button type="button" id="btnFinalizar" onclick="finalizarCompra()">
+      Gerar PIX - R$ 100,00
+    </button>
+  </form>
+
+  <div id="modalPix">
+    <h2>✅ PIX Gerado!</h2>
+    <img id="qrcode" src="" alt="QR Code">
+    <p>Ou copie o código:</p>
+    <input type="text" id="codigoPix" readonly>
+    <button onclick="copiarCodigoPix()">Copiar Código</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

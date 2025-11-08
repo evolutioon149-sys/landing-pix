@@ -1,0 +1,47 @@
+async function finalizarCompra() {
+  const dados = {
+    nome: document.getElementById('nome').value,
+    email: document.getElementById('email').value,
+    cpf: document.getElementById('cpf').value,
+    telefone: document.getElementById('telefone').value,
+    valor: 100
+  };
+
+  const btn = document.getElementById('btnFinalizar');
+  btn.disabled = true;
+  btn.textContent = 'Gerando PIX...';
+
+  try {
+    const response = await fetch('/api/criar-pix', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(dados)
+    });
+
+    const resultado = await response.json();
+
+    if (resultado.sucesso) {
+      document.getElementById('modalPix').style.display = 'block';
+      document.getElementById('qrcode').src = resultado.qrCode;
+      document.getElementById('codigoPix').value = resultado.codigoPix;
+    } else {
+      alert('Erro: ' + resultado.erro);
+    }
+  } catch (error) {
+    alert('Erro na conexão: ' + error.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Gerar PIX - R$ 100,00';
+  }
+}
+
+function copiarCodigoPix() {
+  const codigo = document.getElementById('codigoPix');
+  codigo.select();
+  document.execCommand('copy');
+  alert('✅ Código PIX copiado!');
+}
+```
+
